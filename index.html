@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laboratorio Creativo - Cartografía Sonora Interactiva</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- Main Map View Area -->
+    <main class="map-view">
+      <header class="app-header">
+        <h1>Laboratorio Creativo</h1>
+        <p>Cartografía Sonora del Registro Estudiantil</p>
+      </header>
+
+      <!-- Interactive Map SVG Wrapper -->
+      <div class="map-wrapper" id="map-wrapper">
+        <svg id="interactive-map" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid meet">
+          <!-- Background grids and styling -->
+          <rect width="800" height="600" class="ocean-bg"></rect>
+          <g class="grid-lines">
+            <line x1="0" y1="200" x2="800" y2="200" stroke="rgba(255,255,255,0.03)" />
+            <line x1="0" y1="400" x2="800" y2="400" stroke="rgba(255,255,255,0.03)" />
+            <line x1="200" y1="0" x2="200" y2="600" stroke="rgba(255,255,255,0.03)" />
+            <line x1="400" y1="0" x2="400" y2="600" stroke="rgba(255,255,255,0.03)" />
+            <line x1="600" y1="0" x2="600" y2="600" stroke="rgba(255,255,255,0.03)" />
+          </g>
+
+          <!-- Island Zones Paths -->
+          <g class="island-zones">
+            <!-- Forest Zone (North/NorthWest) -->
+            <path id="forest" class="map-zone zone-forest" d="M120,80 L420,80 L380,240 L160,260 Z" />
+            <text x="250" y="140" class="zone-label">Bosque de los Susurros</text>
+
+            <!-- Cliff Zone (East) -->
+            <path id="cliff" class="map-zone zone-cliff" d="M420,80 L720,120 L680,420 L480,300 L380,240 Z" />
+            <text x="560" y="220" class="zone-label">Acantilado de Foley</text>
+
+            <!-- Bay Zone (South/SouthEast) -->
+            <path id="bay" class="map-zone zone-bay" d="M480,300 L680,420 L580,540 L280,520 Z" />
+            <text x="460" y="470" class="zone-label">Bahía del Ritmo</text>
+
+            <!-- Valley Zone (West/SouthWest) -->
+            <path id="valley" class="map-zone zone-valley" d="M160,260 L380,240 L480,300 L280,520 L100,440 Z" />
+            <text x="220" y="380" class="zone-label">Valle de la Memoria</text>
+
+            <!-- Center Lighthouse (Faro) -->
+            <circle id="faro" cx="400" cy="270" r="45" class="map-zone zone-faro" />
+            <text x="400" y="275" class="zone-label faro-label">Faro</text>
+          </g>
+
+          <!-- Dynamic Pins Container -->
+          <g id="pins-container"></g>
+        </svg>
+
+        <!-- Dynamic visual helper for Click to Place Pin -->
+        <div id="placement-instruction" class="placement-instruction hidden">
+          <p>Haz clic en el mapa para posicionar tu marcador de sonido 📍</p>
+        </div>
+      </div>
+    </main>
+
+    <!-- Glassmorphic Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      
+      <!-- Repository Search and Filter -->
+      <section class="search-section">
+        <h2>Repositorio Sonoro</h2>
+        <input type="text" id="search-input" placeholder="Buscar por estudiante o sonido...">
+        <div class="filter-chips">
+          <button class="chip active" data-filter="all">Todos</button>
+          <button class="chip" data-filter="forest">Bosque</button>
+          <button class="chip" data-filter="bay">Bahía</button>
+          <button class="chip" data-filter="cliff">Acantilados</button>
+          <button class="chip" data-filter="valley">Valle</button>
+        </div>
+      </section>
+
+      <!-- Active Audio Player -->
+      <section class="player-section" id="audio-player">
+        <div class="player-card">
+          <div class="player-header">
+            <span class="active-badge" id="player-zone-badge">Detenido</span>
+            <h3 id="player-title">Selecciona un sonido en el mapa</h3>
+            <p id="player-student">O elígelo desde el repositorio</p>
+          </div>
+          
+          <div class="waveform-visualizer">
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+          </div>
+
+          <audio id="main-audio"></audio>
+          
+          <div class="player-controls">
+            <button id="btn-play-pause" class="btn-round" disabled>▶</button>
+            <div class="progress-container">
+              <span id="time-current">0:00</span>
+              <input type="range" id="progress-bar" min="0" max="100" value="0">
+              <span id="time-total">0:00</span>
+            </div>
+          </div>
+          <p class="sound-desc" id="player-desc"></p>
+        </div>
+      </section>
+
+      <!-- Student Sounds List -->
+      <section class="list-section">
+        <div class="sounds-list-header">
+          <h3>Grabaciones Registradas</h3>
+          <button id="btn-show-form" class="btn-primary">+ Registrar Sonido</button>
+        </div>
+        <div class="sounds-list" id="sounds-list">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- Add Sound Form Overlay (Hidden by default) -->
+      <section class="form-section hidden" id="upload-form">
+        <div class="form-header">
+          <h3>Registrar Nuevo Sonido</h3>
+          <button id="btn-close-form" class="btn-close">×</button>
+        </div>
+        <form id="sound-registration-form" onsubmit="return false;">
+          <div class="form-group">
+            <label for="form-student">Tu Nombre</label>
+            <input type="text" id="form-student" required placeholder="Ej. Pedro Picapiedra">
+          </div>
+          <div class="form-group">
+            <label for="form-title">Título del Sonido</label>
+            <input type="text" id="form-title" required placeholder="Ej. Grito Sagrado">
+          </div>
+          <div class="form-group">
+            <label for="form-zone">Zona de la Isla</label>
+            <select id="form-zone" required>
+              <option value="forest">Bosque de los Susurros</option>
+              <option value="bay">Bahía del Ritmo</option>
+              <option value="cliff">Acantilado de Foley</option>
+              <option value="valley">Valle de la Memoria</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="form-desc">Descripción / Contexto</label>
+            <textarea id="form-desc" rows="3" required placeholder="Describe lo que grabaste y qué te evoca..."></textarea>
+          </div>
+          
+          <!-- Audio source inputs -->
+          <div class="audio-input-methods">
+            <label>Origen del Audio</label>
+            <div class="tabs">
+              <button type="button" id="tab-record" class="tab-btn active">Grabar Micro</button>
+              <button type="button" id="tab-file" class="tab-btn">Subir Archivo</button>
+            </div>
+
+            <!-- Tab content: Record -->
+            <div id="content-record" class="tab-content">
+              <div class="recorder-controls">
+                <button type="button" id="btn-record-start" class="btn-action">🔴 Grabar</button>
+                <button type="button" id="btn-record-stop" class="btn-action hidden">⏹ Detener</button>
+                <div id="record-status" class="record-status">Listo para grabar</div>
+              </div>
+              <div id="audio-preview-container" class="hidden">
+                <audio id="audio-preview" controls></audio>
+              </div>
+            </div>
+
+            <!-- Tab content: File -->
+            <div id="content-file" class="tab-content hidden">
+              <div class="file-drop-zone" id="file-drop-zone">
+                <p>Arrastra tu archivo .mp3/.wav aquí o haz clic para buscar</p>
+                <input type="file" id="form-audio-file" accept="audio/*" class="hidden-input">
+              </div>
+              <div id="file-selected-name" class="file-name-display"></div>
+            </div>
+          </div>
+
+          <!-- Position display -->
+          <div class="position-group">
+            <span id="coords-display">📍 Ubicación en el mapa: Pendiente (haz clic en el mapa)</span>
+          </div>
+
+          <button type="submit" id="btn-submit-sound" class="btn-submit" disabled>Guardar Registro Sonoro</button>
+        </form>
+      </section>
+
+    </aside>
+
+  </div>
+
+  <!-- JS imports -->
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
